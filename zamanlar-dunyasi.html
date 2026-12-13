@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zamanlar dünyası — İsmayılova Arzu</title>
+<style>
+:root{--ink:#26345b;--purple:#7656c8;--pink:#f28bb5;--blue:#5aa9e6;--green:#38a879;--gold:#f2bd48;--paper:#fffdf8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(135deg,#f4edff,#e9f7ff 55%,#fff3e8);color:var(--ink);min-height:100vh;padding:18px}
+main{max-width:760px;margin:0 auto}.panel{background:#ffffffed;border:3px solid #d9ccff;border-radius:26px;padding:clamp(18px,4vw,32px);box-shadow:0 12px 32px #55418a18}
+header{text-align:center;background:linear-gradient(135deg,#7656c8,#4b83ca);color:white;border-radius:22px;padding:25px 16px;margin-bottom:20px;position:relative;overflow:hidden}
+header:before,header:after{content:"✦";position:absolute;color:#ffe58a;font-size:38px;opacity:.9}header:before{left:18px;top:10px}header:after{right:20px;bottom:8px}
+h1{font-size:clamp(28px,7vw,46px);margin:4px 0 8px;letter-spacing:.5px}header p{margin:5px 0}.author{font-weight:750;color:#fff1b8;margin-top:14px}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}.pill{padding:7px 12px;border-radius:99px;font-size:14px;font-weight:700;background:#ffffff24}
+h2{margin:0 0 10px}.lead{line-height:1.6;color:#536080}.btn{border:0;border-radius:14px;padding:14px 18px;font-size:17px;font-weight:750;cursor:pointer;background:var(--purple);color:white;box-shadow:0 4px 0 #51399b}.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #51399b}.btn.secondary{background:#e9e3fb;color:#4f3b91;box-shadow:none}.btn:disabled{opacity:.5;cursor:not-allowed}
+.start{text-align:center}.start .btn{width:min(100%,360px);margin-top:18px}.emoji{font-size:52px;margin:8px}
+.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:750;margin-bottom:12px}.bar{height:11px;background:#eee9f8;border-radius:99px;overflow:hidden;margin-bottom:22px}.bar span{display:block;height:100%;background:linear-gradient(90deg,#48bd92,#70b9ef);width:0;transition:width .25s}
+.question{background:#f5f2ff;border-radius:18px;padding:22px 16px;text-align:center;margin:12px 0 18px}.qnum{color:#7a68ad;font-size:14px;font-weight:800}.qtext{font-size:clamp(20px,5vw,27px);font-weight:800;line-height:1.35;margin-top:8px}
+.answers{display:grid;grid-template-columns:1fr;gap:11px}.answer{background:white;border:2px solid #ded8ef;color:#334064;border-radius:14px;padding:14px;text-align:left;font-size:17px;font-weight:650;cursor:pointer}.answer.selected{border-color:#795bd0;background:#f0ebff}.answer.correct{border-color:#38a879;background:#e9fbf3}.answer.wrong{border-color:#e16b75;background:#fff0f1}
+.feedback{min-height:48px;margin:15px 0 8px;text-align:center;font-weight:800;line-height:1.45}.feedback.good{color:#21845f}.feedback.bad{color:#b34c5c}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.actions .btn{flex:1}
+.result{text-align:center}.score{font-size:42px;font-weight:900;color:#7656c8}.small{font-size:13px;color:#74809b;margin-top:16px;text-align:center}
+@media(min-width:560px){.answers{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><main>
+<section class="panel" id="app">
+<header><div style="font-size:30px">⏰ ✨ 📚</div><h1>ZAMANLAR DÜNYASI</h1><p><b>Oxu, düşün, düzgün zamanı tap!</b></p><div class="pills"><span class="pill">Keçmiş zaman</span><span class="pill">İndiki zaman</span><span class="pill">Gələcək zaman</span></div><div class="author">Hazırladı: İsmayılova Arzu</div></header>
+<div class="start" id="start">
+<div class="emoji">🕰️</div><h2>Hazırsan? Zaman səyahəti başlayır!</h2>
+<p class="lead">50 qarışıq sual səni gözləyir. Hər sualı oxu, cavabını özün seç, sonra yoxla. Suallar keçmiş, indiki və gələcək zamanlardan qarışıq verilir.</p>
+<p><b>Yadda saxla:</b> Tələsmə, düşün və öyrən! Səhv etsən, yenidən cəhd edə bilərsən.</p>
+<button class="btn" id="begin">🎮 Oyuna başla</button>
+</div>
+<div id="game" hidden>
+<div class="topline"><span id="progress">Sual 1 / 50</span><span id="stars">⭐ 0</span></div>
+<div class="bar"><span id="bar"></span></div>
+<div class="question"><div class="qnum" id="qnum">TAPŞIRIQ 1</div><div class="qtext" id="qtext"></div></div>
+<div class="answers" id="answers"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<div class="actions"><button class="btn secondary" id="check" disabled>Cavabı yoxla</button><button class="btn" id="next" hidden>Növbəti sual →</button></div>
+</div>
+<div class="result" id="result" hidden><div class="emoji">🏆🌟</div><h2>Afərin! Oyunu tamamladın!</h2><div class="score" id="finalscore"></div><p id="message" class="lead"></p><button class="btn" id="again">🔄 Yenidən oyna</button></div>
+<div class="small">Zamanlar dünyası · İsmayılova Arzu</div>
+</section></main>
+<script>
+const bank = [
+["“Dünən” sözü hansı zamanı bildirir?","Keçmiş zaman",["Keçmiş zaman","İndiki zaman","Gələcək zaman"]],
+["“Mən kitab oxuyuram.” Cümləsində hərəkət hansı zamandadır?","İndiki zaman",["Keçmiş zaman","İndiki zaman","Gələcək zaman"]],
+["“Sabah nənəmə gedəcəyəm.” Cümləsində hərəkət hansı zamandadır?","Gələcək zaman",["Keçmiş zaman","İndiki zaman","Gələcək zaman"]],
+["“Yazdı” sözü hansı zamandadır?","Keçmiş zaman",["Gələcək zaman","İndiki zaman","Keçmiş zaman"]],
+["“Qaçır” sözü hansı zamandadır?","İndiki zaman",["İndiki zaman","Keçmiş zaman","Gələcək zaman"]],
+["“Oynayacaq” sözü hansı zamandadır?","Gələcək zaman",["Keçmiş zaman","Gələcək zaman","İndiki zaman"]],
+["Keçmiş zamanda olan sözü seç.","güldü",["gülür","güləcək","güldü"]],
+["İndiki zamanda olan sözü seç.","danışır",["danışdı","danışacaq","danışır"]],
+["Gələcək zamanda olan sözü seç.","üzəcək",["üzdü","üzür","üzəcək"]],
+["“Aysel mahnı oxudu.” Hərəkət nə vaxt baş verib?","Əvvəl, keçmişdə",["İndi","Sonra, gələcəkdə","Əvvəl, keçmişdə"]],
+["“Uşaq şəkil çəkir.” Hərəkət nə vaxt baş verir?","İndi",["İndi","Dünən","Sabah"]],
+["“Atam sabah işləyəcək.” Hərəkət nə vaxt baş verəcək?","Gələcəkdə",["Keçmişdə","İndi","Gələcəkdə"]],
+["“Gəldi” sözünün zamanını tap.","Keçmiş zaman",["İndiki zaman","Keçmiş zaman","Gələcək zaman"]],
+["“Baxır” sözünün zamanını tap.","İndiki zaman",["Gələcək zaman","Keçmiş zaman","İndiki zaman"]],
+["“Görəcək” sözünün zamanını tap.","Gələcək zaman",["Gələcək zaman","İndiki zaman","Keçmiş zaman"]],
+["“Dünən yağış yağdı.” Cümləsində feil hansıdır?","yağdı",["dünən","yağış","yağdı"]],
+["“Quşlar uçur.” Cümləsində hərəkət bildirən söz hansıdır?","uçur",["quşlar","uçur","söz"]],
+["“Sabah məktub yazacağam.” Hərəkət bildirən sözü seç.","yazacağam",["sabah","məktub","yazacağam"]],
+["“Biçdi” sözünü indiki zamana uyğun seç.","biçir",["biçəcək","biçir","biçdi"]],
+["“Gülür” sözünü gələcək zamana uyğun seç.","güləcək",["güldü","gülür","güləcək"]],
+["“Gedəcək” sözünü keçmiş zamana uyğun seç.","getdi",["gedir","getdi","gedəcək"]],
+["Hansı cümlə keçmiş zamandadır?","Mən dünən rəsm çəkdim.",["Mən rəsm çəkirəm.","Mən sabah rəsm çəkəcəyəm.","Mən dünən rəsm çəkdim."]],
+["Hansı cümlə indiki zamandadır?","Kamal futbol oynayır.",["Kamal futbol oynadı.","Kamal futbol oynayacaq.","Kamal futbol oynayır."]],
+["Hansı cümlə gələcək zamandadır?","Biz sabah kəndə gedəcəyik.",["Biz dünən kəndə getdik.","Biz indi kəndə gedirik.","Biz sabah kəndə gedəcəyik."]],
+["“Dünən” sözünə uyğun cümləni seç.","Dünən kitabxanaya getdim.",["Dünən kitabxanaya gedəcəyəm.","Dünən kitabxanaya gedirəm.","Dünən kitabxanaya getdim."]],
+["“İndi” sözünə uyğun cümləni seç.","İndi dərs oxuyuram.",["İndi dərs oxudum.","İndi dərs oxuyuram.","İndi dərs oxuyacağam."]],
+["“Sabah” sözünə uyğun cümləni seç.","Sabah yarışda iştirak edəcəyəm.",["Sabah yarışda iştirak etdim.","Sabah yarışda iştirak edirəm.","Sabah yarışda iştirak edəcəyəm."]],
+["“Sildim” sözü hansı zamanı bildirir?","Keçmiş zaman",["Gələcək zaman","Keçmiş zaman","İndiki zaman"]],
+["“Təmizləyir” sözü hansı zamanı bildirir?","İndiki zaman",["Keçmiş zaman","Gələcək zaman","İndiki zaman"]],
+["“Təmizləyəcək” sözü hansı zamanı bildirir?","Gələcək zaman",["İndiki zaman","Gələcək zaman","Keçmiş zaman"]],
+["Cümləni tamamla: Dünən dostumla şahmat ...","oynadım",["oynayacağam","oynayıram","oynadım"]],
+["Cümləni tamamla: Hazırda anam yemək ...","bişirir",["bişirdi","bişirir","bişirəcək"]],
+["Cümləni tamamla: Sabah biz muzeyə ...","gedəcəyik",["getdik","gedirik","gedəcəyik"]],
+["Hansı söz hərəkət bildirir?","üzür",["mavi","üzür","masa"]],
+["Hansı söz hərəkət bildirir?","gəzir",["gözəl","gəzir","dəftər"]],
+["“Uşaq dünən güldü.” Bu cümlədə zaman bildirən söz hansıdır?","dünən",["uşaq","dünən","güldü"]],
+["“Mən indi yazıram.” Bu cümlədə zaman bildirən söz hansıdır?","indi",["mən","indi","yazıram"]],
+["“Biz sabah gələcəyik.” Bu cümlədə zaman bildirən söz hansıdır?","sabah",["biz","sabah","gələcəyik"]],
+["“Baxdı” sözünə uyğun zaman zərfini seç.","dünən",["sabah","indi","dünən"]],
+["“Gedir” sözünə uyğun zaman zərfini seç.","indi",["dünən","indi","sabah"]],
+["“Oxuyacaq” sözünə uyğun zaman zərfini seç.","sabah",["sabah","dünən","indi"]],
+["“Mən dünən məktub yazdım.” Hərəkət artıq baş veribmi?","Bəli, keçmişdə baş verib.",["Xeyr, hələ baş verməyib.","Hazırda baş verir.","Bəli, keçmişdə baş verib."]],
+["“O, indi rəqs edir.” Hərəkət nə vaxt baş verir?","Hazırda",["Hazırda","Keçmişdə","Gələcəkdə"]],
+["“Onlar gələn həftə yarışacaqlar.” Hərəkət hansı zamandadır?","Gələcək zaman",["Keçmiş zaman","İndiki zaman","Gələcək zaman"]],
+["Keçmiş zamanı bildirən şəkilçili sözü seç.","gördü",["görür","görəcək","gördü"]],
+["İndiki zamanı bildirən şəkilçili sözü seç.","danışır",["danışdı","danışır","danışacaq"]],
+["Gələcək zamanı bildirən şəkilçili sözü seç.","alacaq",["aldı","alır","alacaq"]],
+["“Uşaqlar həyətdə oynayırlar.” Hərəkətin zamanı hansıdır?","İndiki zaman",["Keçmiş zaman","İndiki zaman","Gələcək zaman"]],
+["“Nənəm mənə nağıl danışdı.” Hərəkətin zamanı hansıdır?","Keçmiş zaman",["Gələcək zaman","İndiki zaman","Keçmiş zaman"]],
+["“Mən sabah yeni kitab alacağam.” Hərəkətin zamanı hansıdır?","Gələcək zaman",["Keçmiş zaman","Gələcək zaman","İndiki zaman"]]
+];
+let questions=[],idx=0,score=0,selected=null,locked=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function begin(){questions=shuffle(bank);idx=0;score=0;$("start").hidden=true;$("result").hidden=true;$("game").hidden=false;render()}
+function render(){selected=null;locked=false;let q=questions[idx];$("progress").textContent=`Sual ${idx+1} / 50`;$("stars").textContent=`⭐ ${score}`;$("bar").style.width=`${idx/50*100}%`;$("qnum").textContent=`TAPŞIRIQ ${idx+1}`;$("qtext").textContent=q[0];$("feedback").textContent="";$("feedback").className="feedback";$("check").disabled=true;$("check").hidden=false;$("next").hidden=true;let opts=shuffle(q[2]);$("answers").innerHTML="";opts.forEach((o,i)=>{let b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+") "+o;b.onclick=()=>{if(locked)return;selected=o;document.querySelectorAll(".answer").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");$("check").disabled=false};$("answers").appendChild(b)})}
+$("begin").onclick=begin;
+$("check").onclick=()=>{if(selected===null||locked)return;locked=true;let q=questions[idx],correct=selected===q[1];document.querySelectorAll(".answer").forEach(b=>{let val=b.textContent.slice(3);if(val===q[1])b.classList.add("correct");else if(val===selected)b.classList.add("wrong");b.disabled=true});if(correct){score++;$("feedback").textContent="🌟 Afərin! Düzgün cavabdır!";$("feedback").className="feedback good"}else{$("feedback").textContent="💛 Bir daha düşün! Düzgün cavab: "+q[1];$("feedback").className="feedback bad"}$("stars").textContent=`⭐ ${score}`;$("check").hidden=true;$("next").hidden=false};
+$("next").onclick=()=>{idx++;if(idx>=50){$("game").hidden=true;$("result").hidden=false;$("finalscore").textContent=`${score} / 50 ⭐`;$("message").textContent=score>=45?"Möhtəşəm! Zamanları çox yaxşı bilirsən!":score>=30?"Əla iş! Bir az da məşq et, daha yaxşı olacaq!":"Yaxşı çalışdın! Yenidən oyna və zamanları möhkəmləndir.";return}render()};
+$("again").onclick=()=>{$("result").hidden=true;$("start").hidden=false;$("bar").style.width="0%"};
+</script></body></html>
